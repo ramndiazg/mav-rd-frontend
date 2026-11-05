@@ -33,7 +33,7 @@ const botonBlanco =
 
 export default function UsLandingPage() {
   const { t, locale } = useUsLocale();
-  const { usuario } = useUsAuth();
+  const { usuario, cargando } = useUsAuth();
   const [config, setConfig] = useState<ConfigUS | null>(null);
 
   useEffect(() => {
@@ -65,6 +65,18 @@ export default function UsLandingPage() {
 
   const destinoPrincipal = usuario ? "/us/dashboard" : "/us/register";
   const textoPrincipal = usuario ? t("nav.miCurso") : t("land.hero.cta");
+  // NUEVO (04/11/2026): mientras se valida la sesión (con el servidor dormido
+  // puede tardar hasta ~60 s) NO se sabe si hay sesión: antes aparecía
+  // "Registrarme" a quien ya tenía cuenta. Ahora se muestra un aviso neutro.
+  const pastillaCarga = (
+    <span
+      role="status"
+      aria-live="polite"
+      className="inline-flex items-center rounded-full bg-white/15 px-6 py-3 text-base font-semibold text-white/85"
+    >
+      {t("guard.cargando")}
+    </span>
+  );
 
   return (
     <>
@@ -94,13 +106,17 @@ export default function UsLandingPage() {
             </p>
           ) : (
             <div className="mt-8 flex flex-wrap gap-3">
-              <Link href={destinoPrincipal} className={botonRosa}>
-                {textoPrincipal}
-              </Link>
+              {cargando ? (
+                pastillaCarga
+              ) : (
+                <Link href={destinoPrincipal} className={botonRosa}>
+                  {textoPrincipal}
+                </Link>
+              )}
               <a href="#incluye" className={botonBlanco}>
                 {t("land.hero.verCurso")}
               </a>
-              {!usuario && (
+              {!cargando && !usuario && (
                 <Link href="/us/login" className={botonBlanco}>
                   {t("land.hero.entrar")}
                 </Link>
@@ -240,9 +256,13 @@ export default function UsLandingPage() {
               {t("land.cta.titulo")}
             </h2>
             <p className="mx-auto mt-2 max-w-xl text-white/85">{t("land.cta.texto")}</p>
-            <Link href={destinoPrincipal} className={`${botonRosa} mt-6`}>
-              {textoPrincipal}
-            </Link>
+            {cargando ? (
+              <div className="mt-6">{pastillaCarga}</div>
+            ) : (
+              <Link href={destinoPrincipal} className={`${botonRosa} mt-6`}>
+                {textoPrincipal}
+              </Link>
+            )}
           </div>
         </section>
       )}

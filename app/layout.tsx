@@ -4,6 +4,7 @@ import "./globals.css";
 import Navbar from "@/components/layout/Navbar";
 import Footer from "@/components/layout/Footer";
 import { AuthProvider } from "@/contexts/AuthContext";
+import TraspasoSesionUS from "@/components/auth/TraspasoSesionUS";
 
 const poppins = Poppins({
   subsets: ["latin"],
@@ -145,6 +146,9 @@ export default function RootLayout({
         className={`${poppins.variable} ${inter.variable} ${caveat.variable} antialiased`}
       >
         <AuthProvider>
+          {/* NUEVO (04/11/2026): traslada a la sesión de EE. UU. a quien entró
+              por el login de RD con una cuenta del curso Driver Prep USA. */}
+          <TraspasoSesionUS />
           <Navbar />
           {children}
           <Footer />

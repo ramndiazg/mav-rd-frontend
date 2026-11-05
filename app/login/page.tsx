@@ -5,6 +5,7 @@ import { useRouter, useSearchParams } from "next/navigation";
 import Link from "next/link";
 import { useAuth } from "@/contexts/AuthContext";
 import { rutaInicioPorRol, redirectValidoParaRol } from "@/lib/rutasPorRol";
+import { esCuentaUSEnRD } from "@/lib/us/traspaso";
 
 function LoginContenido() {
   const { login, usuario } = useAuth();
@@ -40,6 +41,9 @@ function LoginContenido() {
   // resultado inmediato de login().
   useEffect(() => {
     if (!usuario) return;
+    // NUEVO (04/11/2026): una cuenta del curso de EE. UU. NO va al panel de RD.
+    // <TraspasoSesionUS /> (en el layout) la pasa a su sesión y la lleva a /us.
+    if (esCuentaUSEnRD(usuario)) return;
     // El redirect solo se respeta si ESTE rol puede abrir esa ruta; si no,
     // a su pantalla de inicio. Así un ?redirect=/panel viejo no manda a una
     // estudiante a /panel (que la rebotaría otra vez a /login en bucle).

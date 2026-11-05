@@ -43,6 +43,10 @@ type Usuario = {
   // auxiliar-escolar, que usa TestPsicologico). Úsalo en vez de comparar
   // grupoTipo. Opcional por si el backend aún no está desplegado.
   grupoUsaCuestionarioEscolar?: boolean;
+  // NUEVO (04/11/2026): "US" para cuentas del curso Driver Prep USA (el
+  // backend ya lo devuelve en /auth/login y /auth/perfil). Solo se lee para
+  // detectar esas cuentas y pasarlas a su propia sesión (lib/us/traspaso.ts).
+  pais?: string | null;
 };
 
 type DatosRegistro = {

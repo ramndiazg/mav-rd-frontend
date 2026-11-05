@@ -4,6 +4,7 @@ import { useEffect } from "react";
 import { useRouter, usePathname } from "next/navigation";
 import { useAuth } from "@/contexts/AuthContext";
 import { rutaInicioPorRol } from "@/lib/rutasPorRol";
+import { esCuentaUSEnRD } from "@/lib/us/traspaso";
 
 type Rol = "estudiante" | "coordinadora" | "admin" | "conductor";
 
@@ -38,6 +39,11 @@ export default function RutaProtegida({
       return;
     }
 
+    // NUEVO (04/11/2026): cuenta del curso de EE. UU. con token de RD (entró por
+    // el login de RD o le quedó una sesión vieja). No se la manda a /login ni a
+    // otro panel: <TraspasoSesionUS /> (layout) la pasa a /us.
+    if (esCuentaUSEnRD(usuario)) return;
+
     // Con sesión pero rol equivocado: NUNCA mandar a /login (el login ve
     // a un usuario ya logueado y lo devuelve aquí → bucle infinito). Se le
     // lleva a su propia pantalla de inicio.
@@ -46,7 +52,9 @@ export default function RutaProtegida({
     }
   }, [cargando, usuario, rolesPermitidos, router, pathname]);
 
-  if (cargando) {
+  // Mientras se traslada a /us no se muestra el panel de RD (evita el parpadeo
+  // de "Todavía no te has inscrito").
+  if (cargando || esCuentaUSEnRD(usuario)) {
     return (
       <div className="min-h-screen flex items-center justify-center bg-neutral-bg">
         <p className="text-neutral-text text-sm">Cargando...</p>
