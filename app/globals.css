@@ -53,7 +53,10 @@ h4 {
 }
 
 /* Divisor "línea de carretera" — el elemento de firma visual del sitio.
-   Se usa entre secciones grandes en vez de un hairline genérico. */
+   Se usa entre secciones grandes en vez de un hairline genérico.
+   ACTUALIZADO (01/11/2026): las rayas avanzan despacio, como una vía vista
+   desde el carro. El mosaico mide exactamente 40px (22 de raya + 18 de
+   hueco) para que el bucle no tenga costura. */
 .road-divider {
   height: 3px;
   background-image: repeating-linear-gradient(
@@ -63,6 +66,142 @@ h4 {
     transparent 22px,
     transparent 40px
   );
+  background-size: 40px 100%;
+  background-repeat: repeat-x;
+  animation: road-run 2.4s linear infinite;
+}
+
+@keyframes road-run {
+  from {
+    background-position-x: 0;
+  }
+  to {
+    background-position-x: 40px;
+  }
+}
+
+/* --- Home vivo (01/11/2026) ---------------------------------------- */
+
+/* Aparición al hacer scroll. Reveal.tsx solo añade .reveal-oculto cuando
+   el bloque está fuera de pantalla, así que sin JavaScript todo se ve. */
+.reveal {
+  transition:
+    opacity 0.7s ease,
+    transform 0.7s cubic-bezier(0.22, 1, 0.36, 1);
+  transition-delay: var(--reveal-delay, 0ms);
+}
+.reveal-oculto {
+  opacity: 0;
+  transform: translateY(22px);
+}
+.reveal-oculto.reveal-desde-izquierda {
+  transform: translateX(-24px);
+}
+.reveal-oculto.reveal-desde-derecha {
+  transform: translateX(24px);
+}
+
+/* Entrada del hero al cargar la página (no depende del scroll). Funciona
+   también sin JavaScript. */
+@keyframes hero-entra {
+  from {
+    opacity: 0;
+    transform: translateY(18px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+.hero-entra {
+  animation: hero-entra 0.8s cubic-bezier(0.22, 1, 0.36, 1) both;
+  animation-delay: var(--hero-delay, 0ms);
+}
+
+/* Íconos que "saltan" (pop) cuando su bloque entra en pantalla. Reutiliza
+   el keyframe check-pop del dashboard. */
+.reveal-visible .pop-hijo {
+  animation: check-pop 0.55s cubic-bezier(0.34, 1.56, 0.64, 1) both;
+  animation-delay: var(--pop-delay, 150ms);
+}
+
+/* Cursor del efecto de escritura */
+@keyframes cursor-parpadeo {
+  0%,
+  45% {
+    opacity: 1;
+  }
+  50%,
+  95% {
+    opacity: 0;
+  }
+  100% {
+    opacity: 1;
+  }
+}
+.cursor-parpadeo {
+  animation: cursor-parpadeo 1s steps(1) infinite;
+}
+
+/* Formas suaves que flotan en el fondo del hero */
+@keyframes flotar {
+  0%,
+  100% {
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+  50% {
+    transform: translate3d(14px, -22px, 0) scale(1.06);
+  }
+}
+.flota-1 {
+  animation: flotar 9s ease-in-out infinite;
+}
+.flota-2 {
+  animation: flotar 12s ease-in-out infinite reverse;
+}
+.flota-3 {
+  animation: flotar 15s ease-in-out infinite;
+}
+
+/* Carro que cruza la carretera una vez, al entrar en pantalla */
+@keyframes carro-cruza {
+  0% {
+    left: -64px;
+  }
+  100% {
+    left: calc(100% + 8px);
+  }
+}
+.carro-cruza {
+  animation: carro-cruza 5.5s cubic-bezier(0.45, 0.05, 0.35, 1) forwards;
+}
+
+/* Botón flotante de WhatsApp */
+@keyframes wa-entrada {
+  from {
+    opacity: 0;
+    transform: translateY(16px) scale(0.85);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+@keyframes wa-pulso {
+  0% {
+    transform: scale(1);
+    opacity: 0.55;
+  }
+  100% {
+    transform: scale(1.7);
+    opacity: 0;
+  }
+}
+.wa-entrada {
+  animation: wa-entrada 0.55s cubic-bezier(0.34, 1.56, 0.64, 1) 1.4s both;
+}
+.wa-pulso {
+  animation: wa-pulso 2.6s ease-out 2.4s infinite;
 }
 
 /* --- ProgresoCarretera (dashboard de estudiante) --- */
@@ -153,7 +292,8 @@ h4 {
 
 @media (prefers-reduced-motion: reduce) {
   .carrito-grupo,
-  .progreso-linea {
+  .progreso-linea,
+  .reveal {
     transition: none;
   }
   .carrito-idle,
@@ -161,7 +301,25 @@ h4 {
   .check-pop,
   .sparkle,
   .mensaje-motivacional,
-  .session-card-in {
+  .session-card-in,
+  .road-divider,
+  .reveal-visible .pop-hijo,
+  .hero-entra,
+  .cursor-parpadeo,
+  .flota-1,
+  .flota-2,
+  .flota-3,
+  .carro-cruza,
+  .wa-entrada,
+  .wa-pulso {
     animation: none;
+  }
+  /* Sin animación el carro debe quedar a la vista, no fuera de la carretera */
+  .carro-cruza {
+    left: 50%;
+  }
+  .reveal-oculto {
+    opacity: 1;
+    transform: none;
   }
 }

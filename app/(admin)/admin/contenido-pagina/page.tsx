@@ -3,6 +3,10 @@
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import { useAuth } from "@/contexts/AuthContext";
+import EditorRedes from "@/components/admin/EditorRedes";
+import EditorCifras from "@/components/admin/EditorCifras";
+import { CIFRAS_POR_DEFECTO, parsearCifras } from "@/lib/cifras";
+import { correoPublico, numeroWhatsAppLimpio, redesParaEditar } from "@/lib/contacto";
 
 type Tipo = "texto" | "html" | "url" | "json";
 type Bloque = { _id: string; clave: string; valor: string; tipo: Tipo };
@@ -23,6 +27,8 @@ const AREAS: { id: string; titulo: string; campos: DefinicionCampo[] }[] = [
       { clave: "inicio_hero_titulo", etiqueta: "Título principal", tipo: "texto" },
       { clave: "inicio_hero_texto", etiqueta: "Texto debajo del título", tipo: "html" },
       { clave: "inicio_desde_texto", etiqueta: "Texto de la tarjeta \"Así empezamos\"", tipo: "html" },
+      // NUEVO (01/11/2026): franja de cifras bajo la portada
+      { clave: "inicio_cifras", etiqueta: "Cifras del inicio", tipo: "json" },
     ],
   },
   {
@@ -52,15 +58,49 @@ const AREAS: { id: string; titulo: string; campos: DefinicionCampo[] }[] = [
   {
     id: "contacto",
     titulo: "Contacto y Redes Sociales",
+    // ACTUALIZADO (01/11/2026): contacto mínimo a propósito. Las sedes de
+    // práctica y sus teléfonos YA NO se editan aquí ni se publican: son
+    // conductores asociados, y cada estudiante ve su conductor asignado
+    // dentro de su cuenta al terminar el curso. (Los datos antiguos siguen
+    // en la base, solo que ya no se muestran en ninguna parte.)
     campos: [
-      { clave: "contacto_lugares_practicas", etiqueta: "Teléfonos por sede", tipo: "json" },
+      {
+        clave: "contacto_whatsapp_numero",
+        etiqueta: "Número de WhatsApp",
+        tipo: "texto",
+        ayuda:
+          "Con código de país. Ej: +1 809 555 1234 (si escribes 10 dígitos dominicanos, se añade el +1). Activa el botón flotante de WhatsApp.",
+      },
+      {
+        clave: "contacto_whatsapp_mensaje",
+        etiqueta: "Mensaje que llega escrito en WhatsApp",
+        tipo: "texto",
+        ayuda:
+          "Es el texto que aparece ya escrito cuando alguien toca el botón. Si lo dejas vacío se usa uno por defecto.",
+      },
       { clave: "contacto_email", etiqueta: "Correo de contacto", tipo: "texto" },
-      { clave: "redes_facebook", etiqueta: "Facebook", tipo: "url" },
-      { clave: "redes_instagram", etiqueta: "Instagram", tipo: "url" },
-      { clave: "redes_youtube", etiqueta: "YouTube", tipo: "url" },
+      { clave: "contacto_redes", etiqueta: "Redes sociales", tipo: "json" },
     ],
   },
 ];
+
+// NUEVO (01/11/2026): avisos en vivo para que la fundadora sepa, antes de
+// guardar, si lo que escribió se va a mostrar o no al público.
+function avisoCampo(clave: string, valor: string): string | null {
+  if (!valor.trim()) return null;
+  if (clave === "contacto_whatsapp_numero") {
+    const limpio = numeroWhatsAppLimpio(valor);
+    return limpio
+      ? `✓ El botón abrirá un chat con +${limpio}`
+      : "Este número no parece válido: el botón de WhatsApp no se mostrará.";
+  }
+  if (clave === "contacto_email") {
+    return correoPublico(valor)
+      ? "✓ Este correo se mostrará al público."
+      : "Este correo no es válido o parece de prueba: NO se mostrará al público.";
+  }
+  return null;
+}
 
 type VideoModulo = { numero: number; titulo: string; youtubeId: string };
 type LugarPractica = { zona: string; telefono: string };
@@ -303,8 +343,68 @@ export default function ContenidoPaginaPage() {
     }
   }
 
+  // Guarda un bloque JSON de los editores visuales: lo crea si todavía no
+  // existe (POST) o lo actualiza (PATCH). Sirve para contacto_redes e
+  // inicio_cifras.
+  async function guardarBloqueJson(campo: DefinicionCampo, valor: string) {
+    setGuardandoClave(campo.clave);
+    setMensaje(null);
+    const existente = bloques.find((b) => b.clave === campo.clave);
+    try {
+      const res = await fetch(
+        existente
+          ? `${process.env.NEXT_PUBLIC_API_URL}/contenido/${campo.clave}`
+          : `${process.env.NEXT_PUBLIC_API_URL}/contenido`,
+        {
+          method: existente ? "PATCH" : "POST",
+          headers: { Authorization: `Bearer ${token}`, "Content-Type": "application/json" },
+          body: JSON.stringify(
+            existente ? { valor } : { clave: campo.clave, valor, tipo: "json" },
+          ),
+        },
+      );
+      const json = await res.json();
+      if (json.success) {
+        setMensaje({ tipo: "ok", texto: "Guardado." });
+        await cargarTodo();
+      } else {
+        setMensaje({ tipo: "error", texto: json.error || "No se pudo guardar." });
+      }
+    } catch {
+      setMensaje({ tipo: "error", texto: "No pudimos conectar con el servidor." });
+    } finally {
+      setGuardandoClave(null);
+    }
+  }
+
   function renderCampo(campo: DefinicionCampo) {
     const bloque = bloques.find((b) => b.clave === campo.clave);
+
+    // NUEVO (01/11/2026): editores visuales (funcionan exista o no el bloque)
+    if (campo.clave === "contacto_redes") {
+      const mapa = Object.fromEntries(bloques.map((b) => [b.clave, b.valor]));
+      return (
+        <EditorRedes
+          key={`${campo.clave}-${bloque?.valor ?? "nuevo"}`}
+          inicial={redesParaEditar(mapa)}
+          existe={!!bloque}
+          guardando={guardandoClave === campo.clave}
+          onGuardar={(json) => guardarBloqueJson(campo, json)}
+        />
+      );
+    }
+    if (campo.clave === "inicio_cifras") {
+      const guardadas = parsearCifras(bloque?.valor);
+      return (
+        <EditorCifras
+          key={`${campo.clave}-${bloque?.valor ?? "nuevo"}`}
+          inicial={guardadas && guardadas.length > 0 ? guardadas : CIFRAS_POR_DEFECTO}
+          existe={!!bloque}
+          guardando={guardandoClave === campo.clave}
+          onGuardar={(json) => guardarBloqueJson(campo, json)}
+        />
+      );
+    }
 
     // El bloque todavía no existe en la base — se ofrece crearlo aquí mismo
     if (!bloque) {
@@ -341,12 +441,18 @@ export default function ContenidoPaginaPage() {
         <div key={campo.clave} className="rounded-xl bg-white border border-dashed border-neutral-bg p-5">
           <p className="text-sm font-medium text-brand-blue mb-1">{campo.etiqueta}</p>
           <p className="text-xs text-neutral-text mb-3">Todavía no se ha configurado este texto.</p>
+          {campo.ayuda && <p className="text-xs text-neutral-text mb-2">{campo.ayuda}</p>}
           <textarea
             value={valoresNuevos[campo.clave] || ""}
             onChange={(e) => setValoresNuevos((prev) => ({ ...prev, [campo.clave]: e.target.value }))}
-            rows={3}
+            rows={campo.tipo === "html" ? 3 : 1}
             className="w-full rounded-lg border border-neutral-bg px-3 py-2 text-sm mb-3"
           />
+          {avisoCampo(campo.clave, valoresNuevos[campo.clave] || "") && (
+            <p className="text-xs text-neutral-text mb-3">
+              {avisoCampo(campo.clave, valoresNuevos[campo.clave] || "")}
+            </p>
+          )}
           <button
             onClick={() => crearBloqueFaltante(campo)}
             disabled={creandoClave === campo.clave}
@@ -497,6 +603,7 @@ export default function ContenidoPaginaPage() {
     return (
       <div key={bloque._id} className="rounded-xl bg-white border border-neutral-bg p-5">
         <p className="text-sm font-medium text-brand-blue mb-2">{campo.etiqueta}</p>
+        {campo.ayuda && <p className="text-xs text-neutral-text mb-2">{campo.ayuda}</p>}
         {campo.tipo === "html" ? (
           <textarea
             value={editado}
@@ -511,6 +618,9 @@ export default function ContenidoPaginaPage() {
             onChange={(e) => cambiarValorSimple(bloque.clave, e.target.value)}
             className="w-full rounded-lg border border-neutral-bg px-3 py-2 text-sm"
           />
+        )}
+        {avisoCampo(bloque.clave, editado) && (
+          <p className="mt-2 text-xs text-neutral-text">{avisoCampo(bloque.clave, editado)}</p>
         )}
         {cambio && (
           <button

@@ -2,8 +2,14 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
+import { Mail } from "lucide-react";
+import IconoRed, { HOVER_RED } from "@/components/ui/IconosRedes";
+import type { ContactoPublico } from "@/lib/contacto";
 
-export default function Footer() {
+// ACTUALIZADO (01/11/2026): recibe el contacto desde layout.tsx (se lee de
+// /api/contenido y lo edita la fundadora en el admin). Si no hay redes ni
+// correo configurados, la fila de contacto no se muestra.
+export default function Footer({ contacto }: { contacto?: ContactoPublico }) {
   // NUEVO (24/10/2026): en /us el pie es otro (components/us/UsFooter.tsx).
   // Este archivo pasa a ser componente cliente solo para poder leer la ruta.
   const pathname = usePathname();
@@ -87,6 +93,46 @@ export default function Footer() {
           </ul>
         </div>
       </div>
+
+      {contacto && (contacto.redes.length > 0 || contacto.email) && (
+        <div className="border-t border-white/10">
+          <div className="mx-auto flex max-w-6xl flex-col items-center justify-between gap-4 px-4 py-6 sm:flex-row">
+            {contacto.redes.length > 0 && (
+              <div className="flex items-center gap-3">
+                <span className="font-display text-sm font-semibold text-white">
+                  Síguenos
+                </span>
+                <ul className="flex items-center gap-2">
+                  {contacto.redes.map((red) => (
+                    <li key={red.red}>
+                      <a
+                        href={red.url}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        aria-label={`${red.nombre} (se abre en una pestaña nueva)`}
+                        title={red.nombre}
+                        className={`flex h-11 w-11 items-center justify-center rounded-full bg-white/10 text-white transition duration-300 hover:-translate-y-0.5 motion-reduce:transition-none motion-reduce:hover:translate-y-0 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white ${HOVER_RED[red.red]}`}
+                      >
+                        <IconoRed red={red.red} className="h-5 w-5" />
+                      </a>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            )}
+
+            {contacto.email && (
+              <a
+                href={`mailto:${contacto.email}`}
+                className="flex items-center gap-2 text-sm text-white/80 transition hover:text-white"
+              >
+                <Mail size={16} aria-hidden="true" />
+                {contacto.email}
+              </a>
+            )}
+          </div>
+        </div>
+      )}
 
       <div className="border-t border-white/10 px-4 py-4 text-center text-xs text-white/60">
         <p>

@@ -3,6 +3,8 @@ import { Poppins, Inter, Caveat } from "next/font/google";
 import "./globals.css";
 import Navbar from "@/components/layout/Navbar";
 import Footer from "@/components/layout/Footer";
+import BotonWhatsApp from "@/components/layout/BotonWhatsApp";
+import { obtenerContactoPublico } from "@/lib/contacto";
 import { AuthProvider } from "@/contexts/AuthContext";
 import TraspasoSesionUS from "@/components/auth/TraspasoSesionUS";
 
@@ -128,11 +130,16 @@ const JSON_LD_ORGANIZACION = {
   foundingDate: "2017-11-25",
 };
 
-export default function RootLayout({
+export default async function RootLayout({
   children,
 }: Readonly<{
   children: React.ReactNode;
 }>) {
+  // NUEVO (01/11/2026): contacto y redes (editables en el admin) para el pie
+  // de página y el botón flotante de WhatsApp. Se cachea 5 min y, si el
+  // servidor falla, simplemente no se muestran — nunca rompe la página.
+  const contacto = await obtenerContactoPublico();
+
   return (
     <html lang="es">
       <head>
@@ -151,7 +158,8 @@ export default function RootLayout({
           <TraspasoSesionUS />
           <Navbar />
           {children}
-          <Footer />
+          <Footer contacto={contacto} />
+          <BotonWhatsApp href={contacto.whatsappHref} />
         </AuthProvider>
       </body>
     </html>
