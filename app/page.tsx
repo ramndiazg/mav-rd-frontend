@@ -128,15 +128,16 @@ const categorias = [
     cta: "Empezar este curso",
   },
   // NUEVO (11/2026): Conductor de Transporte Público. Formación complementaria
-  // (no es certificación oficial). Solo se muestra con plan activo. La imagen es
-  // PROVISIONAL (teoria-3.jpg): reemplazar por una propia del curso.
+  // (no es certificación oficial). Solo se muestra con plan activo. Usa la
+  // imagen public/inscripcion/Curso de Transporte Público en Santo Domingo.png
+  // (banner 1983x793, mismo formato que los demás: logo y texto a la izquierda).
   {
     valor: "transporte-publico",
     etiqueta: "Formación complementaria — Solo teoría",
     nombre: "Conductor de Transporte Público",
     detalle:
       "Para conductores de carros de ruta, microbuses y autobuses — respeto al pasajero, cumplimiento de la ley y buenas prácticas, en 4 sesiones con exámenes y diploma.",
-    imagen: "/inscripcion/teoria-3.jpg",
+    imagen: "/inscripcion/Curso de Transporte Público en Santo Domingo.png",
     href: "/inscripcion?programa=transporte-publico",
     cta: "Empezar este curso",
   },

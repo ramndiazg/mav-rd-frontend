@@ -76,12 +76,13 @@ const PROGRAMAS: {
     },
     // NUEVO (11/2026): formación complementaria para conductores de transporte
     // público de pasajeros. Igual que Auxiliar Escolar, solo se muestra si tiene
-    // un plan activo. La imagen es PROVISIONAL: reemplazar por una propia.
+    // un plan activo. Usa public/inscripcion/Curso de Transporte Público en
+    // Santo Domingo.png.
     {
       valor: "transporte-publico",
       nombre: "Conductor de Transporte Público",
       foco: "Para conductores de carros de ruta, microbuses y autobuses — formación complementaria, solo teoría, en 4 sesiones.",
-      imagen: "/inscripcion/teoria-3.jpg",
+      imagen: "/inscripcion/Curso de Transporte Público en Santo Domingo.png",
     },
   ];
 
