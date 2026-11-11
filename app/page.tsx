@@ -127,6 +127,19 @@ const categorias = [
     href: "/inscripcion?programa=auxiliar-escolar",
     cta: "Empezar este curso",
   },
+  // NUEVO (11/2026): Conductor de Transporte Público. Formación complementaria
+  // (no es certificación oficial). Solo se muestra con plan activo. La imagen es
+  // PROVISIONAL (teoria-3.jpg): reemplazar por una propia del curso.
+  {
+    valor: "transporte-publico",
+    etiqueta: "Formación complementaria — Solo teoría",
+    nombre: "Conductor de Transporte Público",
+    detalle:
+      "Para conductores de carros de ruta, microbuses y autobuses — respeto al pasajero, cumplimiento de la ley y buenas prácticas, en 4 sesiones con exámenes y diploma.",
+    imagen: "/inscripcion/teoria-3.jpg",
+    href: "/inscripcion?programa=transporte-publico",
+    cta: "Empezar este curso",
+  },
 ];
 
 // NUEVO (17/09/2026): los 5 pilares del manejo preventivo/defensivo, tal
@@ -183,7 +196,8 @@ type Plan = {
   | "motorizados"
   | "pesados"
   | "montacargas"
-  | "auxiliar-escolar";
+  | "auxiliar-escolar"
+  | "transporte-publico";
   nombre: string;
   precio: number;
   fraseDestacada: string;
@@ -234,6 +248,7 @@ export default async function Home() {
     planesPesados,
     planesMontacargas,
     planesAuxiliarEscolar,
+    planesTransportePublico,
     contenido,
     cursoUS,
   ] = await Promise.all([
@@ -242,6 +257,7 @@ export default async function Home() {
     obtenerPlanes("pesados"),
     obtenerPlanes("montacargas"),
     obtenerPlanes("auxiliar-escolar"),
+    obtenerPlanes("transporte-publico"),
     obtenerContenidoInicio(),
     obtenerCursoUS(),
   ]);
@@ -255,6 +271,7 @@ export default async function Home() {
     ...planesPesados,
     ...planesMontacargas,
     ...planesAuxiliarEscolar,
+    ...planesTransportePublico,
   ];
 
   // NUEVO (10/2026): el curso de Auxiliar Escolar se ofrece solo si tiene un
@@ -282,7 +299,9 @@ export default async function Home() {
 
   const categoriasVisibles = [
     ...categorias.filter(
-      (c) => c.valor !== "auxiliar-escolar" || planesAuxiliarEscolar.length > 0,
+      (c) =>
+        (c.valor !== "auxiliar-escolar" || planesAuxiliarEscolar.length > 0) &&
+        (c.valor !== "transporte-publico" || planesTransportePublico.length > 0),
     ),
     ...(cursoUS.activo ? [tarjetaUS] : []),
   ];

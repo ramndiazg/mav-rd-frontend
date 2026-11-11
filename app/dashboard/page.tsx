@@ -23,7 +23,8 @@ type Progreso = {
   | "motorizados"
   | "pesados"
   | "montacargas"
-  | "auxiliar-escolar";
+  | "auxiliar-escolar"
+  | "transporte-publico";
   // NUEVO (13/09/2026): espejo de Inscripcion.tipoPlan — tercer criterio,
   // ver ANALISIS_COBERTURA_PRACTICA.md. Dentro de "estandar" ahora
   // conviven planes con y sin práctica (municipio sin cobertura ⇒ solo
@@ -59,11 +60,14 @@ type Inscripcion = {
 // ACTUALIZADO (10/2026): se suma "auxiliar-escolar" (Auxiliar de Transporte
 // Escolar) — curso 100% teórico, sin práctica de manejo. Mismo criterio que
 // PROGRAMAS_SIN_PRACTICA en utils/elegibilidadPractica.js (backend).
+// ACTUALIZADO (11/2026): se suma "transporte-publico" (Conductor de Transporte
+// Público) — curso 100% teórico, sin práctica de manejo.
 const PROGRAMAS_SIN_PRACTICA = [
   "motorizados",
   "pesados",
   "montacargas",
   "auxiliar-escolar",
+  "transporte-publico",
 ];
 
 const SESIONES = [1, 2, 3, 4];

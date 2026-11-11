@@ -291,7 +291,12 @@ function PantallaPlanes() {
   //
   // ACTUALIZADO (27/09/2026): se suma "montacargas" (Categoría 05).
   const [programaSeleccionado, setProgramaSeleccionado] = useState<
-    "estandar" | "motorizados" | "pesados" | "montacargas" | "auxiliar-escolar"
+    | "estandar"
+    | "motorizados"
+    | "pesados"
+    | "montacargas"
+    | "auxiliar-escolar"
+    | "transporte-publico"
   >("estandar");
 
   useEffect(() => {
@@ -364,6 +369,8 @@ function PantallaPlanes() {
             // NUEVO (10/2026): el plan se siembra INACTIVO — aquí se
             // activa (casilla "activo") para lanzar el curso.
             { valor: "auxiliar-escolar", etiqueta: "Auxiliar de Transporte Escolar" },
+            // NUEVO (11/2026): también se siembra INACTIVO — activar aquí para lanzar.
+            { valor: "transporte-publico", etiqueta: "Conductor de Transporte Público" },
           ] as const
         ).map((p) => (
           <button

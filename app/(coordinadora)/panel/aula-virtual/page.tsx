@@ -47,7 +47,8 @@ type Sesion = {
   | "motorizados"
   | "pesados"
   | "montacargas"
-  | "auxiliar-escolar";
+  | "auxiliar-escolar"
+  | "transporte-publico";
 };
 
 type Programa =
@@ -56,7 +57,8 @@ type Programa =
   | "motorizados"
   | "pesados"
   | "montacargas"
-  | "auxiliar-escolar";
+  | "auxiliar-escolar"
+  | "transporte-publico";
 
 const PROGRAMAS: { valor: Programa; etiqueta: string }[] = [
   { valor: "estandar", etiqueta: "Categoría 02 — Livianos (Normal/VIP)" },
@@ -65,6 +67,8 @@ const PROGRAMAS: { valor: Programa; etiqueta: string }[] = [
   { valor: "pesados", etiqueta: "Categoría 03/04 — Pesados" },
   { valor: "montacargas", etiqueta: "Categoría 05 — Montacargas" },
   { valor: "auxiliar-escolar", etiqueta: "Auxiliar de Transporte Escolar" },
+  // NUEVO (11/2026): Conductor de Transporte Público (formación complementaria).
+  { valor: "transporte-publico", etiqueta: "Conductor de Transporte Público" },
 ];
 
 type TipoContenido = "video" | "pdf" | "enlace" | "texto";

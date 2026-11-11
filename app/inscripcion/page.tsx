@@ -32,7 +32,8 @@ type Programa =
   | "motorizados"
   | "pesados"
   | "montacargas"
-  | "auxiliar-escolar";
+  | "auxiliar-escolar"
+  | "transporte-publico";
 
 const PROGRAMAS: {
   valor: Programa;
@@ -73,7 +74,22 @@ const PROGRAMAS: {
       foco: "Para quienes acompañan y cuidan a los niños en el autobús escolar — formación complementaria, solo teoría, en 4 sesiones.",
       imagen: "/inscripcion/teoria-5.jpg",
     },
+    // NUEVO (11/2026): formación complementaria para conductores de transporte
+    // público de pasajeros. Igual que Auxiliar Escolar, solo se muestra si tiene
+    // un plan activo. La imagen es PROVISIONAL: reemplazar por una propia.
+    {
+      valor: "transporte-publico",
+      nombre: "Conductor de Transporte Público",
+      foco: "Para conductores de carros de ruta, microbuses y autobuses — formación complementaria, solo teoría, en 4 sesiones.",
+      imagen: "/inscripcion/teoria-3.jpg",
+    },
   ];
+
+// NUEVO (11/2026): cursos que solo aparecen cuando su plan está activo.
+const PROGRAMAS_DE_LANZAMIENTO: Programa[] = [
+  "auxiliar-escolar",
+  "transporte-publico",
+];
 
 type EstadoPago = "pendiente" | "pendiente_verificacion" | "pagado" | "rechazado";
 
@@ -225,40 +241,48 @@ function InscripcionContenido() {
     { activo: !!token && !enviando },
   );
 
-  // NUEVO (10/2026): el curso de Auxiliar Escolar solo se ofrece si tiene un
-  // plan ACTIVO (GET /planes devuelve únicamente los activos). null = todavía
-  // no se sabe. Si alguien entra con ?programa=auxiliar-escolar y el curso
-  // aún no está lanzado, se le quita la preselección en vez de mostrarle un
-  // "Elige tu plan" vacío. El setState va después del await (no en el
-  // cuerpo del efecto), igual que los demás efectos de esta página.
-  const [auxiliarDisponible, setAuxiliarDisponible] = useState<boolean | null>(
-    null,
-  );
+  // NUEVO (10/2026): los cursos "de lanzamiento" (Auxiliar Escolar y, desde
+  // 11/2026, Conductor de Transporte Público) solo se ofrecen si tienen un plan
+  // ACTIVO (GET /planes devuelve únicamente los activos). null = todavía no se
+  // sabe. Si alguien entra con ?programa=<curso> y ese curso aún no está
+  // lanzado, se le quita la preselección en vez de mostrarle un "Elige tu plan"
+  // vacío. El setState va después del await (no en el cuerpo del efecto),
+  // igual que los demás efectos de esta página.
+  const [programasDisponibles, setProgramasDisponibles] = useState<Record<
+    string,
+    boolean
+  > | null>(null);
 
   useEffect(() => {
     let cancelado = false;
 
     (async () => {
-      let disponible = false;
-      try {
-        const res = await fetch(
-          `${process.env.NEXT_PUBLIC_API_URL}/planes?programa=auxiliar-escolar`,
-        );
-        const json = await res.json();
-        disponible =
-          Boolean(json.success) &&
-          Array.isArray(json.data) &&
-          json.data.length > 0;
-      } catch {
-        // si falla, el curso simplemente no se ofrece — lado seguro
-      }
+      const disponibles: Record<string, boolean> = {};
+      await Promise.all(
+        PROGRAMAS_DE_LANZAMIENTO.map(async (valor) => {
+          let disponible = false;
+          try {
+            const res = await fetch(
+              `${process.env.NEXT_PUBLIC_API_URL}/planes?programa=${valor}`,
+            );
+            const json = await res.json();
+            disponible =
+              Boolean(json.success) &&
+              Array.isArray(json.data) &&
+              json.data.length > 0;
+          } catch {
+            // si falla, el curso simplemente no se ofrece — lado seguro
+          }
+          disponibles[valor] = disponible;
+        }),
+      );
       if (cancelado) return;
-      setAuxiliarDisponible(disponible);
-      if (!disponible) {
-        setPrograma((actual) =>
-          actual === "auxiliar-escolar" ? null : actual,
-        );
-      }
+      setProgramasDisponibles(disponibles);
+      setPrograma((actual) =>
+        actual && PROGRAMAS_DE_LANZAMIENTO.includes(actual) && !disponibles[actual]
+          ? null
+          : actual,
+      );
     })();
 
     return () => {
@@ -267,7 +291,9 @@ function InscripcionContenido() {
   }, []);
 
   const programasVisibles = PROGRAMAS.filter(
-    (p) => p.valor !== "auxiliar-escolar" || auxiliarDisponible === true,
+    (p) =>
+      !PROGRAMAS_DE_LANZAMIENTO.includes(p.valor) ||
+      programasDisponibles?.[p.valor] === true,
   );
 
   // Trae los planes del programa elegido — se repite cada vez que cambia

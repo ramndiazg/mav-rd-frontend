@@ -26,7 +26,11 @@ import {
   Send,
 } from "lucide-react";
 import { useAuth } from "@/contexts/AuthContext";
-import { PROGRAMAS_GRUPO, etiquetaPrograma } from "@/lib/programas";
+import {
+  PROGRAMAS_GRUPO,
+  etiquetaPrograma,
+  esProgramaPersonalAdulto,
+} from "@/lib/programas";
 import {
   BarraProgreso,
   EtiquetaEstadoEstudiante,
@@ -607,8 +611,9 @@ function PestanaRoster({
   // opcional (menores sin cédula); en empresa es obligatoria (adultos). El
   // backend aplica la misma regla — esto solo la anticipa en pantalla.
   // CAMBIO (23/10/2026): también obligatoria en auxiliar-escolar (adultas).
+  // CAMBIO (11/2026): y en transporte-publico (personal adulto).
   const esEmpresa =
-    grupo.tipo === "empresa" || grupo.programa === "auxiliar-escolar";
+    grupo.tipo === "empresa" || esProgramaPersonalAdulto(grupo.programa);
   const etiquetaCedula = esEmpresa
     ? "Cédula (obligatoria)"
     : ETIQUETAS_COLUMNA.cedula;
@@ -1375,7 +1380,7 @@ function PanelGrupoDetalleContenido() {
             Icono={ClipboardList}
             valor={`${resumen.cuestionariosCompletados}/${resumen.activas}`}
             etiqueta={
-              grupo.tipo === "colegio" && grupo.programa !== "auxiliar-escolar"
+              grupo.tipo === "colegio" && !esProgramaPersonalAdulto(grupo.programa)
                 ? "Cuestionarios completados"
                 : "Perfiles completados"
             }
