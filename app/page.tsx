@@ -746,61 +746,119 @@ export default async function Home() {
 
       <div className="road-divider" />
 
-      {/* Libro de la fundadora */}
+      {/* Libros de la fundadora */}
       <section className="mx-auto max-w-6xl px-4 py-16">
         <Reveal>
-          <div className="grid gap-8 rounded-2xl border-2 border-brand-pink bg-white p-6 sm:grid-cols-[auto_1fr] sm:items-center sm:p-10">
-            <div className="mx-auto flex h-52 w-36 shrink-0 items-center justify-center rounded-lg bg-brand-blue text-center shadow-md transition-transform duration-500 hover:-rotate-3 hover:scale-105 motion-reduce:transition-none motion-reduce:hover:transform-none sm:mx-0">
-              <Image
-                src="/libro-maria-diaz.jpg"
-                alt="Portada del libro de María Díaz"
-                width={144}
-                height={208}
-                className="h-full w-full rounded-lg object-cover"
-              />
-            </div>
+          <p className="font-display text-sm font-semibold uppercase tracking-wide text-brand-pink">
+            Escritos por nuestra fundadora
+          </p>
+          <h2 className="mt-2 font-display text-3xl font-bold text-brand-blue sm:text-4xl">
+            Libros de María Díaz
+          </h2>
+          <p className="mt-3 max-w-2xl text-neutral-text/80">
+            De la misma autora: su guía de seguridad vial y, nuevo, su
+            devocional de 365 días para descubrir tu propósito, fortalecer tu
+            fe y transformar tu vida.
+          </p>
+        </Reveal>
 
-            <div>
-              <p className="font-display text-sm font-semibold uppercase tracking-wide text-brand-pink">
-                Escrito por nuestra fundadora
-              </p>
-              <h2 className="mt-2 font-display text-2xl font-bold text-brand-blue sm:text-3xl">
-                Cómo protegerte de un conductor temerario
-              </h2>
-              <p className="mt-3 text-neutral-text/80">
-                María Díaz —auditora y magíster en seguridad vial— convirtió años
-                de trabajo en la vía en una guía práctica sobre cómo anticiparte
-                al peligro y proteger tu vida y la de los demás. El mismo enfoque
-                de conducción preventiva que aprendes en Muvo, ahora en un libro
-                para profundizar a tu ritmo.
-              </p>
-              <p className="mt-3 border-l-4 border-brand-yellow pl-4 text-sm italic text-brand-blue">
-                “Más que conductores somos vidas en movimiento, anticiparse y
-                protegerse salva vidas…”
-              </p>
+        <div className="mt-8 grid gap-6 lg:grid-cols-2">
+          <Reveal className="h-full">
+            <div className="grid h-full gap-6 rounded-2xl border-2 border-brand-pink bg-white p-6 shadow-sm sm:grid-cols-[auto_1fr] sm:items-center sm:p-8">
+              <div className="mx-auto flex h-52 w-36 shrink-0 items-center justify-center rounded-lg bg-brand-blue text-center shadow-md transition-transform duration-500 hover:-rotate-3 hover:scale-105 motion-reduce:transition-none motion-reduce:hover:transform-none sm:mx-0">
+                <Image
+                  src="/libro-maria-diaz.jpg"
+                  alt="Portada del libro Cómo protegerte de un conductor temerario, de María Díaz"
+                  width={144}
+                  height={208}
+                  className="h-full w-full rounded-lg object-cover"
+                />
+              </div>
 
-              <div className="mt-6 flex flex-wrap gap-3">
-                <a
-                  href="https://www.amazon.com/dp/B0H85GFK1M"
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="rounded-full bg-brand-blue px-6 py-3 text-sm font-semibold text-white transition hover:bg-brand-blue/90"
-                >
-                  Comprar en Amazon
-                </a>
+              <div>
+                <p className="font-display text-sm font-semibold uppercase tracking-wide text-brand-pink">
+                  Seguridad vial
+                </p>
+                <h3 className="mt-2 font-display text-2xl font-bold text-brand-blue">
+                  Cómo protegerte de un conductor temerario
+                </h3>
+                <p className="mt-3 text-neutral-text/80">
+                  María Díaz —auditora y magíster en seguridad vial— convirtió
+                  años de trabajo en la vía en una guía práctica sobre cómo
+                  anticiparte al peligro y proteger tu vida y la de los demás.
+                </p>
+                <p className="mt-3 border-l-4 border-brand-yellow pl-4 text-sm italic text-brand-blue">
+                  “Más que conductores somos vidas en movimiento, anticiparse y
+                  protegerse salva vidas…”
+                </p>
 
-                <a
-                  href="https://www.amazon.com/dp/B0H85CRBR9"
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="rounded-full bg-brand-yellow px-6 py-3 text-sm font-semibold text-brand-blue transition hover:bg-brand-yellow/90"
-                >
-                  Versión Kindle
-                </a>
+                <div className="mt-6 flex flex-wrap gap-3">
+                  <a
+                    href="https://www.amazon.com/dp/B0H85GFK1M"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="rounded-full bg-brand-blue px-6 py-3 text-sm font-semibold text-white transition hover:bg-brand-blue/90"
+                  >
+                    Comprar en Amazon
+                  </a>
+                  <a
+                    href="https://www.amazon.com/dp/B0H85CRBR9"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="rounded-full bg-brand-yellow px-6 py-3 text-sm font-semibold text-brand-blue transition hover:bg-brand-yellow/90"
+                  >
+                    Versión Kindle
+                  </a>
+                </div>
               </div>
             </div>
-          </div>
-        </Reveal>
+          </Reveal>
+
+          <Reveal retraso={120} className="h-full">
+            <div className="relative grid h-full gap-6 rounded-2xl border-2 border-brand-blue/10 bg-white p-6 shadow-sm sm:grid-cols-[auto_1fr] sm:items-center sm:p-8">
+              <span className="absolute right-4 top-4 rounded-full bg-brand-pink px-3 py-1 text-xs font-bold uppercase tracking-wide text-white">
+                Nuevo
+              </span>
+              <div className="mx-auto flex h-52 w-36 shrink-0 items-center justify-center rounded-lg bg-white text-center shadow-md transition-transform duration-500 hover:-rotate-3 hover:scale-105 motion-reduce:transition-none motion-reduce:hover:transform-none sm:mx-0">
+                <Image
+                  src="/libro-devocional-365.jpg"
+                  alt="Portada del libro Devocional 365 para descubrir tu propósito, de María Díaz Guzmán"
+                  width={144}
+                  height={208}
+                  className="h-full w-full rounded-lg object-cover"
+                />
+              </div>
+
+              <div>
+                <p className="font-display text-sm font-semibold uppercase tracking-wide text-brand-pink">
+                  Devocional
+                </p>
+                <h3 className="mt-2 font-display text-2xl font-bold text-brand-blue">
+                  Devocional 365 para descubrir tu propósito
+                </h3>
+                <p className="mt-3 text-neutral-text/80">
+                  Un encuentro diario con Dios: 365 reflexiones, oraciones y
+                  enseñanzas prácticas para descubrir tu propósito, fortalecer
+                  tu fe y transformar tu vida, un día a la vez.
+                </p>
+                <p className="mt-3 text-sm font-medium text-neutral-text/70">
+                  Pasta blanda US$29.99 · Kindle US$9.99
+                </p>
+
+                <div className="mt-6 flex flex-wrap gap-3">
+                  <a
+                    href="https://www.amazon.com/dp/994531422X"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="rounded-full bg-brand-blue px-6 py-3 text-sm font-semibold text-white transition hover:bg-brand-blue/90"
+                  >
+                    Comprar en Amazon
+                  </a>
+                </div>
+              </div>
+            </div>
+          </Reveal>
+        </div>
       </section>
 
       {/* Banner hacia el programa escolar (NUEVO 17/09/2026) — misma idea que
