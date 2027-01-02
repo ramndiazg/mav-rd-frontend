@@ -25,6 +25,7 @@ import {
   LifeBuoy,
   Inbox,
   Globe,
+  FolderOpen,
   type LucideIcon,
 } from "lucide-react";
 import { useAuth } from "@/contexts/AuthContext";
@@ -76,6 +77,7 @@ const MODULOS_ADMIN: Tarjeta[] = [
   // NUEVO (13/09/2026) — ver ANALISIS_COBERTURA_PRACTICA.md
   { href: "/admin/cobertura-practica", titulo: "Cobertura de práctica", descripcion: "Municipios donde ofrecemos práctica de manejo presencial", Icono: MapPin },
   // NUEVO: por tipo de reporte, si se avisa por correo/Telegram al llegar uno nuevo
+  { href: "/admin/materiales", titulo: "Materiales", descripcion: "Biblioteca privada de materiales y exámenes", Icono: FolderOpen },
   { href: "/admin/notificaciones-reportes", titulo: "Notif. de reportes", descripcion: "Qué tipos de reporte avisan por correo/Telegram", Icono: LifeBuoy },
 ];
 
